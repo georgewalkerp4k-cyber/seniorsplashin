@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Senior Splashin'</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=Space+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<style>
+:root{--o:#0077b6;--d:#023e8a;--s:#90e0ef;--f:#caf0f8;--dk:#1b1b2f}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Outfit',sans-serif;background:#f0f4ff;color:var(--dk);min-height:100vh;overflow-x:hidden}
+.hero{background:linear-gradient(180deg,#011936 0%,var(--d) 40%,var(--o) 80%,var(--s) 100%);padding:45px 20px 90px;text-align:center;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;bottom:-2px;left:0;width:100%;height:60px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60'%3E%3Cpath fill='%23f0f4ff' d='M0,30 C360,60 720,0 1080,30 C1260,45 1380,35 1440,30 L1440,60 L0,60 Z'/%3E%3C/svg%3E") no-repeat bottom;background-size:cover}
+.w1{position:absolute;bottom:50px;left:0;width:200%;height:35px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 35'%3E%3Cpath fill='rgba(255,255,255,0.1)' d='M0,17 C240,35 480,0 720,17 C960,35 1200,0 1440,17 L1440,35 L0,35Z'/%3E%3C/svg%3E") repeat-x;background-size:720px 35px;animation:wav 6s linear infinite}
+@keyframes wav{0%{transform:translateX(0)}100%{transform:translateX(-720px)}}
+@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.hero h1{font-family:'Space Grotesk',sans-serif;font-size:2.8em;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.4);margin-bottom:8px;font-weight:800}
+.hero p{color:var(--f);font-size:.95em;font-weight:600;letter-spacing:3px;text-transform:uppercase;opacity:.9}
+.ctn{max-width:680px;margin:-45px auto 40px;padding:0 16px;position:relative;z-index:2}
+.card{background:#fff;border-radius:20px;box-shadow:0 10px 40px rgba(0,0,0,.1);padding:28px;margin-bottom:20px;animation:rise .5s ease}
+.card h2{font-family:'Space Grotesk',sans-serif;color:var(--d);font-size:1.65em;margin-bottom:22px;font-weight:800}
+.card h3{font-family:'Space Grotesk',sans-serif;color:var(--o);font-size:1.05em;margin:22px 0 14px;font-weight:700}
+.fg{margin-bottom:18px}
+label{display:block;color:var(--dk);font-weight:700;margin-bottom:7px;font-size:.88em}
+small{display:block;color:#999;font-size:.82em;margin-top:5px}
+input,textarea,select{width:100%;padding:12px 15px;border:2px solid #e0e6f0;border-radius:12px;font-size:.93em;font-family:'Outfit',sans-serif;transition:all .3s;background:#f8faff}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--o);background:#fff;box-shadow:0 0 0 3px rgba(0,119,182,.1)}
+input[type=file]{padding:10px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--o)}
+.btn{padding:12px 26px;border:none;border-radius:12px;font-weight:700;cursor:pointer;font-size:.9em;font-family:'Outfit',sans-serif;display:inline-block;margin:5px;transition:all .25s}
+.sm{padding:7px 14px;font-size:.8em;margin:3px}
+.bp{background:linear-gradient(135deg,var(--o),var(--d));color:#fff;box-shadow:0 6px 20px rgba(0,119,182,.3)}.bp:hover{transform:translateY(-2px)}
+.bd{background:#ef4444;color:#fff}.bd:hover{transform:translateY(-2px)}
+.bn{background:#111827;color:#fff}.bn:hover{transform:translateY(-2px)}
+.bg{background:#16a34a;color:#fff}.bg:hover{transform:translateY(-2px)}
+.bs{background:#e5e7eb;color:#374151}
+.bw{background:#ff8c42;color:#fff}.bw:hover{transform:translateY(-2px)}
+.msg{padding:13px 17px;border-radius:12px;margin-bottom:16px;font-size:.9em;font-weight:600;line-height:1.5}
+.su{background:#dcfce7;color:#166534}.er{background:#fee2e2;color:#991b1b}
+.inf{background:#dbeafe;color:#1e40af}.wn{background:#fef3c7;color:#92400e}
+.ann{background:linear-gradient(135deg,#fef3c7,#fde68a);border:2px solid #f59e0b;padding:18px;border-radius:14px;margin-bottom:18px;color:#92400e;font-weight:700;font-size:.95em}
+.tbox{background:linear-gradient(135deg,#eff6ff,#dbeafe);border:2px solid #93c5fd;padding:22px;border-radius:18px;margin-bottom:18px}
+.tname{font-family:'Space Grotesk',sans-serif;font-size:1.9em;color:var(--d);font-weight:900;margin-bottom:12px}
+.tdet{background:#fff;padding:11px 15px;border-radius:10px;margin-bottom:10px;border-left:4px solid var(--o);font-size:.9em}
+.tdet strong{display:block;margin-bottom:2px;font-size:.8em;text-transform:uppercase;letter-spacing:.5px}
+.imon{display:block;padding:10px 15px;border-radius:10px;cursor:pointer;font-weight:700;font-size:.88em;margin-bottom:14px;border:2px solid #16a34a;background:#f0fdf4;color:#166534}
+.imoff{display:block;padding:10px 15px;border-radius:10px;cursor:pointer;font-weight:700;font-size:.88em;margin-bottom:14px;border:2px solid #ef4444;background:#fef2f2;color:#991b1b}
+.badge{display:inline-block;padding:5px 12px;border-radius:8px;font-size:.76em;font-weight:700;margin-left:6px;vertical-align:middle}
+.badge-pending{background:#fef3c7;color:#92400e}.badge-verified{background:#dcfce7;color:#166534}.badge-rejected{background:#fee2e2;color:#991b1b}
+.ki{background:#f8faff;padding:15px;border-radius:12px;margin-bottom:12px;border-left:4px solid var(--o);transition:all .25s}
+.ki:hover{box-shadow:0 4px 16px rgba(0,0,0,.07);transform:translateX(3px)}
+.tabs,.ntabs{display:flex;background:#e8edf5;border-radius:12px;padding:4px;margin-bottom:22px;overflow-x:auto;gap:0}
+.tab,.ntab{background:none;border:none;padding:10px 14px;color:#6b7280;font-weight:700;cursor:pointer;border-radius:9px;transition:all .25s;font-size:.82em;font-family:'Outfit',sans-serif;white-space:nowrap;flex:1;text-align:center}
+.tab.act{background:#fff;color:var(--o);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.ntab.act{background:linear-gradient(135deg,var(--o),var(--d));color:#fff;box-shadow:0 4px 12px rgba(0,119,182,.3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:12px}
+.gi{background:#f8faff;padding:15px;border-radius:12px;border:2px solid #e0e6f0;transition:all .25s}
+.gi:hover{border-color:var(--o)}
+.gi strong{display:block;margin-bottom:8px}.gi small{display:block;color:#6b7280;margin-bottom:5px;font-size:.8em}
+.gi img{max-width:100%;border-radius:8px;margin-top:10px;cursor:pointer;border:2px solid #e0e6f0}
+.hid{display:none}
+.cg{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px}.cg input{margin-top:3px;flex-shrink:0}
+hr{margin:22px 0;border:none;border-top:2px solid #e8edf5}
+.hr{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:10px}
+.igb{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;padding:11px 20px;border-radius:12px;font-weight:700;text-decoration:none;font-size:.88em;margin:8px 0;transition:all .3s}
+.igb:hover{transform:translateY(-2px)}
+.lbl{list-style:none}.lbi{display:flex;align-items:center;gap:10px;padding:12px 15px;background:#f8faff;border-radius:12px;margin-bottom:10px;border:2px solid #e0e6f0;font-weight:700}
+.lbr{font-family:'Space Grotesk',sans-serif;font-size:1.3em;font-weight:900;min-width:28px}
+.lbr.g{color:#f59e0b}.lbr.s{color:#9ca3af}.lbr.b{color:#b45309}
+.lbp{margin-left:auto;background:var(--d);color:#fff;padding:4px 12px;border-radius:8px;font-size:.82em}
+.rbox{background:#f8faff;border:2px solid #e0e6f0;border-radius:14px;padding:18px;max-height:300px;overflow-y:auto;font-size:.84em;line-height:1.7;color:#374151}
+.rbox h4{color:var(--d);font-family:'Space Grotesk',sans-serif;margin:14px 0 6px;font-size:.93em;font-weight:800}
+.rbox ul{padding-left:16px;margin-bottom:8px}
+.sp{display:inline-block;background:linear-gradient(135deg,var(--o),var(--d));color:#fff;padding:7px 15px;border-radius:20px;font-size:.8em;font-weight:700;margin:3px}
+.tr{display:flex;justify-content:space-between;align-items:center;padding:14px;background:#f8faff;border-radius:12px;border:2px solid #e0e6f0;margin-bottom:10px}
+.tr span{font-weight:700;font-size:.9em}
+.tog{position:relative;width:46px;height:24px;cursor:pointer}.tog input{opacity:0;width:0;height:0}
+.sli{position:absolute;top:0;left:0;right:0;bottom:0;background:#d1d5db;border-radius:12px;transition:.3s}
+.sli:before{content:'';position:absolute;height:18px;width:18px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.3s}
+input:checked+.sli{background:var(--o)}input:checked+.sli:before{transform:translateX(22px)}
+.lnk{color:var(--o);cursor:pointer;font-weight:600;font-size:.88em;text-decoration:underline;border:none;background:none;font-family:inherit}
+@media(max-width:480px){.hero h1{font-size:2em}.card{padding:20px}.tname{font-size:1.6em}.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="hero"><div class="w1"></div><h1>Senior Splashin'</h1><p>Charity Water Gun Game</p></div>
+<div class="ctn"><div id="app">Loading...</div></div>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyDVaBW13yOtTjYuvoJYoxbbgtBVDBk1bWM",authDomain:"senior-splashin.firebaseapp.com",projectId:"senior-splashin",storageBucket:"senior-splashin.firebasestorage.app",messagingSenderId:"214188259228",appId:"1:214188259228:web:7d75a751aff0c822d5ba59"});
+var A=firebase.auth(),D=firebase.firestore(),U=null,P=null,C={immunity_active:false,signup_open:true,game_started:false,announcement:"",cutoff_date:"",cutoff_points:0};
+
+async function lc(){try{var d=await D.collection("settings").doc("config").get();C=d.exists?d.data():{immunity_active:false,signup_open:true,game_started:false,announcement:"",cutoff_date:"",cutoff_points:0};if(!d.exists)await D.collection("settings").doc("config").set(C);}catch(e){}}
+
+A.onAuthStateChanged(async function(u){
+  U=u;
+  if(U){
+    try{
+      await lc();
+      var d=await D.collection("profiles").doc(U.uid).get();
+      if(d.exists){
+        P=d.data();
+        if(P.is_banned){$("app","<div class='card'><h2>Banned</h2><p>You have been permanently disqualified.</p><button class='btn bs' onclick='lo()'>Log Out</button></div>");return;}
+        P.is_admin?aHome():pHome();
+      }else{auth();}
+    }catch(e){$("app","<div class='card'><div class='er msg'>"+e.message+"</div></div>");}
+  }else{auth();}
+});
+
+function $(id,h){document.getElementById(id).innerHTML=h;}
+
+function cmp(file){
+  return new Promise(function(res){
+    var r=new FileReader();
+    r.onload=function(e){
+      var img=new Image();
+      img.onload=function(){
+        var c=document.createElement("canvas"),w=img.width,h=img.height,m=800;
+        if(w>m){h=Math.round(h*m/w);w=m;}
+        c.width=w;c.height=h;c.getContext("2d").drawImage(img,0,0,w,h);
+        res(c.toDataURL("image/jpeg",0.6));
+      };
+      img.src=e.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+var RULES='<div class="rbox"><h4>GAME SUMMARY</h4><p>Person A targets Person B. When A eliminates B, B is removed and B\'s old target becomes A\'s new target. Last player standing wins.</p><h4>ENTRY</h4><ul><li>£3 per person paid upfront.</li><li>Register before the game starts.</li><li>Email seniorsplashin325@gmail.com with any issues.</li></ul><h4>WEAPONS</h4><ul><li>Brightly coloured toy water guns only. No realistic imitation firearms.</li><li>Water only — anything else = instant disqualification.</li><li>No water guns on school property at any time.</li></ul><h4>OFF-LIMITS</h4><ul><li>No game on school grounds whatsoever.</li><li>Not in workplace or places of worship.</li><li>No entering homes without invitation from a permanent resident.</li><li>No eliminations from moving vehicles (must be fully parked and off).</li><li>No eliminations between 10PM and 7AM.</li></ul><h4>SAFETY &amp; IMMUNITY ITEMS</h4><ul><li>Protective/swimming goggles, swimming arm/ankle bands, and any other swim gear may be worn as safety equipment and will make a player immune from elimination — however they MUST be visible, or they are ineffective.</li><li>Goggles must remain on the player, from the neck up, to count as protection. Wearing them on your head, neck, or as a hat does count.</li><li>Players may not remove, touch, or interfere with another player\'s safety equipment.</li><li>Umbrellas, shields, coats, bags, or other objects may NOT be used to intentionally block water shots.</li><li>Players may not physically restrain, grab, push, or tackle another player during an elimination attempt.</li><li>No excessive spraying directly into someone\'s face or eyes.</li><li>Players are expected to use common sense and prioritise safety over competition at all times.</li><li>If a situation becomes unsafe or escalates, leave immediately and contact organisers.</li><li>Organisers reserve the right to declare any elimination invalid if rules or safety expectations were violated.</li></ul><h4>ELIMINATIONS</h4><ul><li>DM photo (3 pts) or video (5 pts) to @woodhouseseniorsplashin on Instagram.</li><li>Do NOT post publicly — DM only.</li><li>Include both player names.</li></ul><h4>DEFENCE RULE</h4><ul><li>If your target shoots you first, you are wounded and they get 1 hour protection from you.</li><li>Disputes settled by rock-paper-scissors.</li></ul><h4>CUTOFFS</h4><ul><li>Admins may set point thresholds. Players below the threshold at cutoff time will be eliminated.</li></ul><p style="margin-top:12px;font-weight:700;color:#991b1b">Breaking any rule may result in immediate elimination without refund.</p></div>';
+
+function auth(){
+  $("app","<div class='card'><h2>Join the Game</h2><div class='inf msg'>Entry: <strong>£3 per person</strong> to charity. Read the rules before signing up.</div><div class='ntabs'><button class='ntab act' onclick='st(this,0)'>Sign Up</button><button class='ntab' onclick='st(this,1)'>Log In</button><button class='ntab' onclick='st(this,2)'>Rules</button></div><div id='t0'><div class='fg'><label>Full Name</label><input type='text' id='nm' placeholder='Your name'></div><div class='fg'><label>Email</label><input type='email' id='em' placeholder='you@email.com'></div><div class='fg'><label>Password</label><input type='password' id='pw' placeholder='Min 6 characters'></div><div class='fg'><label>Form Group</label><input type='text' id='fgr' placeholder='e.g. 6A, Lower Sixth'><small>Your assassin uses this to find you</small></div><div class='fg'><label>Payment Screenshot</label><input type='file' id='ss' accept='image/*'><small>Screenshot of your £3 PayPal payment</small></div><div class='fg'><label>Admin Code</label><input type='text' id='acd' placeholder='Leave blank if you are a player'></div><div class='cg'><input type='checkbox' id='ra'><label for='ra'>I have read and agree to all the Rules (see Rules tab)</label></div><button class='btn bp' onclick='su()'>Create Account</button></div><div id='t1' class='hid'><div class='fg'><label>Email</label><input type='email' id='le'></div><div class='fg'><label>Password</label><input type='password' id='lp'></div><button class='btn bp' onclick='li()'>Log In</button><br><button class='lnk' onclick='forgotPw()' style='margin-top:12px'>Forgot password?</button></div><div id='t2' class='hid'>"+RULES+"</div></div>");
+}
+
+function st(b,n){document.querySelectorAll(".ntab").forEach(function(x){x.classList.remove("act");});b.classList.add("act");for(var i=0;i<3;i++){var e=document.getElementById("t"+i);if(e){if(i===n)e.classList.remove("hid");else e.classList.add("hid");}}}
+
+function forgotPw(){
+  var email=prompt("Enter your email address and we will send a password reset link:");
+  if(!email)return;
+  A.sendPasswordResetEmail(email).then(function(){alert("Password reset email sent! Check your inbox.");}).catch(function(e){alert("Error: "+e.message);});
+}
+
+async function su(){
+  var nm=document.getElementById("nm").value,em=document.getElementById("em").value,pw=document.getElementById("pw").value,fg=document.getElementById("fgr").value,f=document.getElementById("ss").files[0],cd=document.getElementById("acd").value||"",ag=document.getElementById("ra").checked;
+  if(!nm||!em||!pw||!fg||!f){alert("Fill all fields including payment screenshot");return;}
+  if(!ag){alert("You must read and agree to the rules first!");return;}
+  await lc();
+  if(C.game_started){alert("The game has already started. Signups are closed!");return;}
+  try{
+    var sc=await cmp(f);var ac=(await D.collection("profiles").where("is_admin","==",true).get()).size;var ia=ac===0||cd==="SPLASHIN2024";
+    var r=await A.createUserWithEmailAndPassword(em,pw);
+    await D.collection("profiles").doc(r.user.uid).set({id:r.user.uid,full_name:nm,contact_info:fg,payment_screenshot:sc,payment_confirmed:ia,is_admin:ia,is_eliminated:false,is_banned:false,kills:0,points:0,created_at:new Date()});
+    alert(ia?"Admin account created! Log in now.":"Account created! Log in now.");location.reload();
+  }catch(e){alert("Error: "+e.message);}
+}
+
+async function li(){try{await A.signInWithEmailAndPassword(document.getElementById("le").value,document.getElementById("lp").value);}catch(e){alert("Error: "+e.message);}}
+
+function pHome(){
+  if(!P.payment_confirmed){$("app","<div class='card'><div class='inf msg'>Payment pending verification. Admins will approve your account soon.</div><button class='btn bs' style='margin-top:15px' onclick='lo()'>Log Out</button></div>");return;}
+  if(P.is_eliminated){$("app","<div class='card'><h2>Eliminated</h2><p>You have been splashed! Better luck next time.</p><button class='btn bs' style='margin-top:15px' onclick='lo()'>Log Out</button></div>");return;}
+  pTab("home");
+}
+
+async function pTab(t){
+  try{
+    await lc();
+    var sn=await D.collection("assignments").where("assassin_id","==",U.uid).where("status","==","active").limit(1).get();
+    var as=sn.docs[0]?sn.docs[0].data():null,tg=null;
+    if(as)tg=(await D.collection("profiles").doc(as.target_id).get()).data();
+    var h="<div class='card'><div class='hr'><div><div style='font-size:.75em;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:1px'>Logged in as</div><div style='font-weight:800;color:#023e8a'>"+P.full_name+"</div></div><button class='btn bs sm' onclick='lo()'>Log Out</button></div>";
+    if(C.announcement){h+="<div class='ann'>"+C.announcement+"</div>";}
+    h+="<div class='ntabs'><button class='ntab "+(t==="home"?"act":"")+"' onclick='pTab(\"home\")'>Target</button><button class='ntab "+(t==="lb"?"act":"")+"' onclick='pTab(\"lb\")'>Leaderboard</button><button class='ntab "+(t==="kills"?"act":"")+"' onclick='pTab(\"kills\")'>My Kills</button><button class='ntab "+(t==="rules"?"act":"")+"' onclick='pTab(\"rules\")'>Rules</button></div>";
+    if(t==="home"){
+      if(tg){
+        var ic=C.immunity_active?"imon":"imoff",it=C.immunity_active?"Immunity Items: ACTIVE — tap for rules":"Immunity Items: OFF — tap for details";
+        h+="<div class='tbox'><div style='font-size:.72em;font-weight:800;color:#6b7280;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px'>YOUR TARGET</div><div class='tname'>"+tg.full_name+"</div><div class='tdet'><strong>Form Group</strong><span>"+tg.contact_info+"</span></div><div class='"+ic+"' onclick='imInfo()'>"+it+"</div><div class='wn msg'>Video proof = 5 pts | Photo proof = 3 pts</div></div>";
+        h+="<div class='inf msg'>DM your kill proof to our Instagram. Do NOT post publicly.</div><a href='https://www.instagram.com/woodhouseseniorsplashin' target='_blank' class='igb'>DM @woodhouseseniorsplashin</a><br><button class='btn bp' style='margin-top:12px' onclick='tog(\"kf\")'>Submit Kill</button>";
+        h+="<div id='kf' class='hid' style='margin-top:16px;background:#f8faff;padding:18px;border-radius:14px;border:2px solid #e0e6f0'><h3 style='margin-top:0'>Submit Kill</h3><div class='inf msg'>Make sure you have already sent proof to us on Instagram!</div><div class='fg'><label>Your Instagram Username</label><input type='text' id='igu' placeholder='@yourusername'></div><div class='fg'><label>Proof Type</label><select id='kt'><option value='3'>Photo — 3 points</option><option value='5'>Video — 5 points (bonus!)</option></select></div><div class='cg'><input type='checkbox' id='oc'><label for='oc'>This kill happened off-campus</label></div><div class='cg'><input type='checkbox' id='ds'><label for='ds'>I have sent proof to @woodhouseseniorsplashin</label></div><div class='fg'><label>Notes (optional)</label><textarea id='nt' rows='2'></textarea></div><button class='btn bp' onclick='subKill()'>Submit</button><button class='btn bs' onclick='tog(\"kf\")'>Cancel</button></div>";
+        var t3=await top3();if(t3.length>0){h+="<h3 style='margin-top:22px'>Top 3</h3><ul class='lbl'>";var mk=["1st","2nd","3rd"],cl=["g","s","b"];for(var i=0;i<t3.length;i++){h+="<li class='lbi'><span class='lbr "+cl[i]+"'>"+mk[i]+"</span><span>"+t3[i].full_name+"</span><span class='lbp'>"+(t3[i].points||0)+" pts</span></li>";}h+="</ul>";}
+      }else{h+="<div class='inf msg'>No target assigned yet. Check back when the wave starts.</div>";}
+    }else if(t==="lb"){
+      var all=await D.collection("profiles").where("payment_confirmed","==",true).get();var sr=all.docs.map(function(d){return d.data();}).filter(function(p){return !p.is_banned;}).sort(function(a,b){return(b.points||0)-(a.points||0);});
+      h+="<h3 style='margin-top:0'>Leaderboard</h3>";
+      if(!sr.length){h+="<p style='color:#6b7280'>No kills yet</p>";}
+      else{h+="<ul class='lbl'>";var mk2=["1st","2nd","3rd"],cl2=["g","s","b"];for(var j=0;j<sr.length;j++){var rk=j<3?"<span class='lbr "+cl2[j]+"'>"+mk2[j]+"</span>":"<span class='lbr' style='color:#6b7280'>"+(j+1)+"</span>";h+="<li class='lbi'>"+rk+"<span>"+sr[j].full_name+"</span><span class='lbp'>"+(sr[j].points||0)+" pts</span></li>";}h+="</ul>";}
+    }else if(t==="kills"){
+      var ks=(await D.collection("kills").where("assassin_id","==",U.uid).get()).docs.map(function(d){return d.data();}).sort(function(a,b){return(b.submitted_at&&b.submitted_at.toDate?b.submitted_at.toDate():0)-(a.submitted_at&&a.submitted_at.toDate?a.submitted_at.toDate():0);});
+      var tp=ks.filter(function(k){return k.status==="verified";}).reduce(function(s,k){return s+(k.points||0);},0);
+      h+="<h3 style='margin-top:0'>My Kill History</h3><div style='margin-bottom:14px'><span class='sp'>"+tp+" Points</span><span class='sp'>"+ks.filter(function(k){return k.status==="verified";}).length+" Verified Kills</span></div>";
+      if(ks.length){for(var m=0;m<ks.length;m++){var k=ks[m];h+="<div class='ki'>Kill submitted<span class='badge badge-"+k.status+"'>"+k.status.toUpperCase()+"</span>"+(k.points?"<span class='badge' style='background:#f59e0b;color:#fff'>"+k.points+" pts</span>":"")+"<p style='color:#6b7280;font-size:.82em;margin-top:6px'>"+(k.submitted_at&&k.submitted_at.toDate?k.submitted_at.toDate().toLocaleString():"Just now")+"</p></div>";}}else{h+="<p style='color:#6b7280'>No submissions yet</p>";}
+    }else if(t==="rules"){h+=RULES;}
+    h+="</div>";$("app",h);
+  }catch(e){$("app","<div class='card'><div class='er msg'>"+e.message+"</div><button class='btn bs' onclick='lo()'>Log Out</button></div>");}
+}
+
+function imInfo(){alert("SAFETY & IMMUNITY ITEMS\n\n- Protective/swimming goggles, swimming arm/ankle bands, and any other swim gear may be worn as safety equipment and will make a player immune from elimination - however they MUST be visible, or they are ineffective.\n- Goggles must remain on the player, from the neck up, to count as protection. Wearing them on your head, neck, or as a hat does count.\n- Players may not remove, touch, or interfere with another player\'s safety equipment.\n- Umbrellas, shields, coats, bags, or other objects may NOT be used to intentionally block water shots.\n- No excessive spraying directly into someone\'s face or eyes.\n- Organisers reserve the right to declare any elimination invalid if rules or safety expectations were violated.\n\nCurrent status: "+(C.immunity_active?"ACTIVE":"OFF"));}
+function tog(id){var e=document.getElementById(id);if(e)e.classList.toggle("hid");}
+
+async function subKill(){
+  var ig=document.getElementById("igu").value,oc=document.getElementById("oc").checked,ds=document.getElementById("ds").checked,kt=parseInt(document.getElementById("kt").value);
+  if(!ig||!oc||!ds){alert("Fill all fields and check both boxes");return;}
+  try{var as=(await D.collection("assignments").where("assassin_id","==",U.uid).where("status","==","active").limit(1).get()).docs[0];if(!as){alert("No active target found");return;}
+  await D.collection("kills").add({assassin_id:U.uid,target_id:as.data().target_id,instagram_user:ig,points_claimed:kt,off_campus_confirmed:oc,dm_sent:ds,notes:document.getElementById("nt").value,status:"pending",submitted_at:new Date()});
+  alert("Kill submitted! Admin will verify via Instagram DM.");pTab("home");}catch(e){alert("Error: "+e.message);}
+}
+
+async function top3(){try{var a=await D.collection("profiles").where("payment_confirmed","==",true).get();return a.docs.map(function(d){return d.data();}).filter(function(p){return !p.is_banned&&(p.points||0)>0;}).sort(function(a,b){return(b.points||0)-(a.points||0);}).slice(0,3);}catch(e){return[];}}
+
+function aHome(){
+  $("app","<div class='card'><div class='hr'><h2 style='margin:0'>Admin Panel</h2><button class='btn bs sm' onclick='lo()'>Log Out</button></div><div class='tabs'><button class='tab act' onclick='aT(this,\"kills\")'>Kills</button><button class='tab' onclick='aT(this,\"players\")'>Players</button><button class='tab' onclick='aT(this,\"wave\")'>Wave</button><button class='tab' onclick='aT(this,\"targets\")'>Targets</button><button class='tab' onclick='aT(this,\"lb\")'>Board</button><button class='tab' onclick='aT(this,\"settings\")'>Settings</button></div><div id='ac'></div></div>");
+  laT("kills");
+}
+
+function aT(b,t){document.querySelectorAll(".tab").forEach(function(x){x.classList.remove("act");});b.classList.add("act");laT(t);}
+
+async function laT(t){
+  $("ac","<p style='color:#6b7280'>Loading...</p>");await lc();
+  try{
+    if(t==="kills"){
+      var kills=(await D.collection("kills").get()).docs.map(function(d){var x=d.data();x._id=d.id;return x;}).sort(function(a,b){return(b.submitted_at&&b.submitted_at.toDate?b.submitted_at.toDate():0)-(a.submitted_at&&a.submitted_at.toDate?a.submitted_at.toDate():0);});
+      var kn=[];for(var i=0;i<kills.length;i++){var k=kills[i];var an=(await D.collection("profiles").doc(k.assassin_id).get()).data();var tn=(await D.collection("profiles").doc(k.target_id).get()).data();k.an=an?an.full_name:"?";k.tn=tn?tn.full_name:"?";kn.push(k);}
+      window._k=kn;$("ac","<div class='fg' style='margin-bottom:14px'><input type='text' id='ks' placeholder='Search name or Instagram...' oninput='fk(this.value)' style='background:#f0f4ff'></div><div id='kl'></div>");rk(kn);
+    }else if(t==="players"){
+      var p=(await D.collection("profiles").get()).docs.map(function(d){var x=d.data();x.uid=d.id;return x;}).sort(function(a,b){return(b.created_at&&b.created_at.toDate?b.created_at.toDate():0)-(a.created_at&&a.created_at.toDate?a.created_at.toDate():0);});
+      window._p=p;$("ac","<div class='fg' style='margin-bottom:14px'><input type='text' id='ps' placeholder='Search name or form group...' oninput='fp(this.value)' style='background:#f0f4ff'></div><div id='pl'></div>");rp(p);
+    }else if(t==="wave"){
+      var ws=(await D.collection("waves").get()).docs.map(function(d){var x=d.data();x._id=d.id;return x;});var act=null;for(var j=0;j<ws.length;j++){if(ws[j].is_active){act=ws[j];break;}}
+      if(act){$("ac","<div class='su msg'>Game is LIVE</div><p style='margin-bottom:6px'><strong>Start:</strong> "+(act.start_date&&act.start_date.toDate?act.start_date.toDate().toLocaleString():"N/A")+"</p><p style='margin-bottom:16px'><strong>End:</strong> "+(act.end_date&&act.end_date.toDate?act.end_date.toDate().toLocaleString():"N/A")+"</p><button class='btn bp' onclick='assignAll()'>Randomly Assign Targets</button><hr><h3>Point Threshold Cutoff</h3><div class='fg'><label>Cutoff Date and Time</label><input type='datetime-local' id='cd'></div><div class='fg'><label>Minimum Points Required</label><input type='number' id='cp' placeholder='e.g. 5'></div><div class='fg'><label>Announcement Message (shown to all players)</label><textarea id='cm' rows='2' placeholder='e.g. Players below 5 points by Friday 6pm will be eliminated!'></textarea></div><button class='btn bw' onclick='setAnn()'>Set Announcement</button> <button class='btn bd' onclick='elimBelow()'>Eliminate Below Threshold Now</button><hr><button class='btn bw' onclick='restartW(\""+act._id+"\")'>Restart Wave</button> <button class='btn bd' onclick='cancelW(\""+act._id+"\")'>Cancel Wave</button>");
+      }else{$("ac","<h3>Start the Game</h3><div class='wn msg'>Once started, signups close automatically.</div><div class='fg'><label>Start Date and Time</label><input type='datetime-local' id='ws'></div><div class='fg'><label>End Date and Time</label><input type='datetime-local' id='we'></div><button class='btn bp' onclick='createW()'>Go Live</button>");}
+    }else if(t==="targets"){
+      var asg=(await D.collection("assignments").where("status","==","active").get()).docs.map(function(d){return d.data();});
+      var h="<h3>Active Assignments</h3><p style='color:#6b7280;margin-bottom:14px'>"+asg.length+" active assignments</p>";
+      for(var q=0;q<asg.length;q++){var a2=asg[q];var an2=(await D.collection("profiles").doc(a2.assassin_id).get()).data();var tn2=(await D.collection("profiles").doc(a2.target_id).get()).data();h+="<div class='ki'><strong>"+(an2?an2.full_name:"?")+"</strong> is hunting <strong>"+(tn2?tn2.full_name:"?")+"</strong></div>";}
+      if(!asg.length)h+="<p style='color:#6b7280'>No active assignments. Go to Wave tab to assign targets.</p>";
+      $("ac",h);
+    }else if(t==="lb"){
+      var all=await D.collection("profiles").where("payment_confirmed","==",true).get();var sr=all.docs.map(function(d){return d.data();}).filter(function(p){return !p.is_banned;}).sort(function(a,b){return(b.points||0)-(a.points||0);});
+      var h2="<h3>Full Leaderboard</h3><ul class='lbl'>";var mk3=["1st","2nd","3rd"],cl3=["g","s","b"];
+      for(var n=0;n<sr.length;n++){var rk2=n<3?"<span class='lbr "+cl3[n]+"'>"+mk3[n]+"</span>":"<span class='lbr' style='color:#6b7280'>"+(n+1)+"</span>";h2+="<li class='lbi'>"+rk2+"<span>"+sr[n].full_name+"</span><span class='lbp'>"+(sr[n].points||0)+" pts | "+(sr[n].kills||0)+" kills</span></li>";}
+      h2+="</ul>";$("ac",h2);
+    }else if(t==="settings"){
+      $("ac","<h3>Game Settings</h3><div class='tr'><span>Immunity Items</span><label class='tog'><input type='checkbox' "+(C.immunity_active?"checked":"")+" onchange='tc(\"immunity_active\",this.checked)'><span class='sli'></span></label></div><div class='tr'><span>Signups Open</span><label class='tog'><input type='checkbox' "+(C.signup_open!==false?"checked":"")+" onchange='tc(\"signup_open\",this.checked)'><span class='sli'></span></label></div><div class='tr'><span>Game Started</span><label class='tog'><input type='checkbox' "+(C.game_started?"checked":"")+" onchange='tc(\"game_started\",this.checked)'><span class='sli'></span></label></div><hr><h3>Current Announcement</h3><p style='color:#6b7280;margin-bottom:12px'>"+(C.announcement||"None set")+"</p><button class='btn bs' onclick='clearAnn()'>Clear Announcement</button><hr><h3 style='color:#991b1b'>Danger Zone</h3><p style='color:#6b7280;margin-bottom:12px;font-size:.88em'>These actions cannot be undone.</p><button class='btn bd' style='margin-bottom:8px' onclick='cancelG()'>Cancel Entire Game</button><br><button class='btn bn' onclick='fullR()'>Full Reset — Wipe All Accounts</button>");
+    }
+  }catch(e){$("ac","<div class='er msg'>"+e.message+"</div>");}
+}
+
+function mkKill(k){
+  var defPts=k.points_claimed||3;
+  return "<div class='ki'><strong>"+k.an+"</strong> &rarr; <strong>"+k.tn+"</strong><span class='badge badge-"+k.status+"'>"+k.status.toUpperCase()+"</span><p style='color:#6b7280;font-size:.8em;margin-top:5px'>IG: "+(k.instagram_user||"?")+" | Claimed: "+defPts+" pts</p>"+(k.status==="pending"?"<div style='margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:6px'><select id='p_"+k._id+"' style='padding:8px;border-radius:8px;border:2px solid #e0e6f0;font-family:inherit;font-weight:700'><option value='3' "+(defPts===3?"selected":"")+">3 pts (photo)</option><option value='5' "+(defPts===5?"selected":"")+">5 pts (video)</option></select><button class='btn bg sm' onclick='vK(\""+k._id+"\",\""+k.assassin_id+"\",\""+k.target_id+"\")'>Verify</button><button class='btn bd sm' onclick='dK(\""+k._id+"\")'>Deny</button><button class='btn bn sm' onclick='ban(\""+k.assassin_id+"\")'>Ban</button></div>":"")+"</div>";
+}
+function rk(ks){var e=document.getElementById("kl");if(e)e.innerHTML=ks.length?ks.map(mkKill).join(""):"<p style='color:#6b7280'>No kills found</p>";}
+function fk(q){if(!window._k)return;var l=q.toLowerCase();rk(!l?window._k:window._k.filter(function(k){return k.an.toLowerCase().indexOf(l)>=0||k.tn.toLowerCase().indexOf(l)>=0||(k.instagram_user||"").toLowerCase().indexOf(l)>=0;}));}
+
+function mkP(x){
+  return "<div class='gi'><strong>"+x.full_name+"</strong><small>"+(x.payment_confirmed?"Paid":"Pending payment")+"</small><small>"+x.contact_info+"</small><small>"+(x.points||0)+" pts | "+(x.kills||0)+" kills</small>"+(x.is_eliminated&&!x.is_banned?"<small style='color:#991b1b'>Eliminated</small>":"")+(x.is_banned?"<small style='color:#111827;font-weight:800'>BANNED</small>":"")+(x.payment_screenshot?"<img src='"+x.payment_screenshot+"' onclick='window.open(this.src)' alt='Payment'>":"")+"<div style='margin-top:10px'>"+(!x.payment_confirmed&&!x.is_banned?"<button class='btn bg sm' onclick='confP(\""+x.uid+"\")'>Confirm £3</button> ":"")+(!x.is_banned&&!x.is_admin?"<button class='btn bn sm' onclick='ban(\""+x.uid+"\")'>Ban</button> ":"")+(x.is_eliminated&&!x.is_banned?"<button class='btn bw sm' onclick='reinst(\""+x.uid+"\")'>Reinstate</button>":"")+"</div></div>";
+}
+function rp(ps){var e=document.getElementById("pl");if(e)e.innerHTML="<div class='grid'>"+(ps.length?ps.map(mkP).join(""):"<p style='color:#6b7280'>No players found</p>")+"</div>";}
+function fp(q){if(!window._p)return;var l=q.toLowerCase();rp(!l?window._p:window._p.filter(function(p){return p.full_name.toLowerCase().indexOf(l)>=0||(p.contact_info||"").toLowerCase().indexOf(l)>=0;}));}
+
+async function tc(k,v){try{await D.collection("settings").doc("config").update({[k]:v});C[k]=v;}catch(e){alert(e.message);}}
+async function confP(id){try{await D.collection("profiles").doc(id).update({payment_confirmed:true});alert("Payment confirmed!");laT("players");}catch(e){alert(e.message);}}
+
+async function ban(id){
+  if(!confirm("Permanently ban this player?"))return;
+  try{await D.collection("profiles").doc(id).update({is_banned:true,is_eliminated:true,eliminated_at:new Date()});
+  (await D.collection("assignments").where("assassin_id","==",id).where("status","==","active").get()).docs.forEach(function(d){d.ref.update({status:"completed"});});
+  (await D.collection("assignments").where("target_id","==",id).where("status","==","active").get()).docs.forEach(function(d){d.ref.update({status:"completed"});});
+  alert("Player banned.");laT("players");}catch(e){alert(e.message);}
+}
+
+async function reinst(id){if(!confirm("Reinstate this player?"))return;try{await D.collection("profiles").doc(id).update({is_eliminated:false,eliminated_at:null});alert("Reinstated.");laT("players");}catch(e){alert(e.message);}}
+
+async function vK(kid,aid,tid){
+  var pts=parseInt((document.getElementById("p_"+kid)||{}).value||3);
+  try{await D.collection("kills").doc(kid).update({status:"verified",points:pts,verified_at:new Date()});
+  await D.collection("profiles").doc(aid).update({kills:firebase.firestore.FieldValue.increment(1),points:firebase.firestore.FieldValue.increment(pts)});
+  await D.collection("profiles").doc(tid).update({is_eliminated:true,eliminated_at:new Date()});
+  var old=(await D.collection("assignments").where("assassin_id","==",tid).where("status","==","active").limit(1).get()).docs[0];
+  (await D.collection("assignments").where("target_id","==",tid).where("status","==","active").get()).docs.forEach(function(d){d.ref.update({status:"completed"});});
+  if(old){var w=(await D.collection("waves").where("is_active","==",true).limit(1).get()).docs[0];await D.collection("assignments").add({wave_id:w?w.id:null,assassin_id:aid,target_id:old.data().target_id,status:"active",created_at:new Date()});}
+  alert("Kill verified! +"+pts+" points. Target eliminated, new target assigned.");laT("kills");}catch(e){alert(e.message);}
+}
+
+async function dK(kid){try{await D.collection("kills").doc(kid).update({status:"rejected"});alert("Kill denied.");laT("kills");}catch(e){alert(e.message);}}
+
+async function setAnn(){
+  var cm=document.getElementById("cm").value,cd=document.getElementById("cd").value,cp=document.getElementById("cp").value;
+  if(!cm){alert("Enter an announcement message");return;}
+  try{await D.collection("settings").doc("config").update({announcement:cm,cutoff_date:cd||"",cutoff_points:parseInt(cp)||0});C.announcement=cm;alert("Announcement set! All players will see this.");}catch(e){alert(e.message);}
+}
+
+async function clearAnn(){try{await D.collection("settings").doc("config").update({announcement:"",cutoff_date:"",cutoff_points:0});C.announcement="";alert("Announcement cleared.");laT("settings");}catch(e){alert(e.message);}}
+
+async function elimBelow(){
+  var threshold=prompt("Eliminate all players below how many points?");
+  if(!threshold)return;threshold=parseInt(threshold);
+  if(isNaN(threshold)){alert("Enter a valid number");return;}
+  if(!confirm("Eliminate ALL players with fewer than "+threshold+" points?\n\nThis cannot be undone."))return;
+  try{
+    var all=await D.collection("profiles").where("payment_confirmed","==",true).where("is_eliminated","==",false).get();
+    var count=0;
+    for(var i=0;i<all.docs.length;i++){var p=all.docs[i].data();if(!p.is_admin&&!p.is_banned&&(p.points||0)<threshold){await all.docs[i].ref.update({is_eliminated:true,eliminated_at:new Date()});count++;}}
+    alert(count+" players eliminated (below "+threshold+" points).");laT("wave");
+  }catch(e){alert(e.message);}
+}
+
+async function createW(){
+  var s=document.getElementById("ws").value,e=document.getElementById("we").value;
+  if(!s||!e){alert("Set both start and end dates");return;}
+  if(new Date(e)<=new Date(s)){alert("End must be after start");return;}
+  try{(await D.collection("waves").get()).docs.forEach(function(d){d.ref.update({is_active:false});});
+  await D.collection("waves").add({wave_number:1,start_date:new Date(s),end_date:new Date(e),is_active:true,created_at:new Date()});
+  await D.collection("settings").doc("config").update({game_started:true,signup_open:false});C.game_started=true;C.signup_open=false;
+  alert("Game is LIVE! Signups closed. Now assign targets.");laT("wave");}catch(e){alert(e.message);}
+}
+
+async function assignAll(){
+  try{var w=(await D.collection("waves").where("is_active","==",true).limit(1).get()).docs[0];if(!w){alert("No active wave");return;}
+  var p=(await D.collection("profiles").where("payment_confirmed","==",true).where("is_eliminated","==",false).get()).docs.map(function(d){return d.data();}).filter(function(x){return !x.is_banned;});
+  if(p.length<2){alert("Need at least 2 eligible players");return;}
+  var sh=p.sort(function(){return Math.random()-0.5;});
+  (await D.collection("assignments").where("wave_id","==",w.id).get()).docs.forEach(function(d){d.ref.delete();});
+  for(var i=0;i<sh.length;i++){await D.collection("assignments").add({wave_id:w.id,assassin_id:sh[i].id,target_id:sh[(i+1)%sh.length].id,status:"active",created_at:new Date()});}
+  alert("Targets assigned to "+p.length+" players!");laT("wave");}catch(e){alert(e.message);}
+}
+
+async function restartW(id){
+  if(!confirm("Restart wave?\n\n- All assignments cleared\n- Eliminated players restored\n- Points and kills reset to 0\n- Accounts kept safe\n\nContinue?"))return;
+  try{(await D.collection("assignments").where("wave_id","==",id).get()).docs.forEach(function(d){d.ref.delete();});
+  (await D.collection("kills").get()).docs.forEach(function(d){d.ref.delete();});
+  (await D.collection("profiles").get()).docs.forEach(function(d){if(!d.data().is_banned)d.ref.update({is_eliminated:false,eliminated_at:null,kills:0,points:0});});
+  alert("Wave restarted! Now reassign targets.");laT("wave");}catch(e){alert(e.message);}
+}
+
+async function cancelW(id){
+  if(!confirm("Cancel this wave?\n\nGame stops, assignments cleared, signups reopen.\n\nContinue?"))return;
+  try{(await D.collection("assignments").where("wave_id","==",id).get()).docs.forEach(function(d){d.ref.delete();});
+  await D.collection("waves").doc(id).update({is_active:false});
+  await D.collection("settings").doc("config").update({game_started:false,signup_open:true});C.game_started=false;C.signup_open=true;
+  alert("Wave cancelled. Signups reopened.");laT("wave");}catch(e){alert(e.message);}
+}
+
+async function cancelG(){
+  if(!confirm("CANCEL THE ENTIRE GAME?\n\nThis stops the game but keeps all accounts."))return;
+  if(!confirm("Are you absolutely sure?"))return;
+  try{(await D.collection("waves").get()).docs.forEach(function(d){d.ref.update({is_active:false});});
+  (await D.collection("assignments").get()).docs.forEach(function(d){d.ref.delete();});
+  await D.collection("settings").doc("config").update({game_started:false,signup_open:false});
+  alert("Game cancelled. All accounts preserved.");laT("settings");}catch(e){alert(e.message);}
+}
+
+async function fullR(){
+  if(!confirm("FULL RESET — DELETE ALL ACCOUNTS?\n\nThis permanently wipes everything.\nYou will be logged out."))return;
+  if(!confirm("LAST CHANCE — This cannot be undone. Continue?"))return;
+  try{var cols=["profiles","kills","assignments","waves"];for(var i=0;i<cols.length;i++){(await D.collection(cols[i]).get()).docs.forEach(function(d){d.ref.delete();});}
+  await D.collection("settings").doc("config").set({immunity_active:false,signup_open:true,game_started:false,announcement:"",cutoff_date:"",cutoff_points:0});
+  alert("Full reset complete.");await A.signOut();}catch(e){alert(e.message);}
+}
+
+async function lo(){await A.signOut();}
+</script>
+</body>
+</html>
